@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Fixture</title>
+<style>
+  body { font: 16px/1.5 sans-serif; margin: 20px; width: 700px; scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; }
+  .narrow { width: 260px; }
+  #box { height: 120px; overflow: auto; border: 1px solid; }
+  .filler { min-height: 40px; }
+</style>
+<nav><a href="#x">Home</a> <a href="#y">About</a></nav>
+<main>
+<h1 id="title">Hello   vim
+  cursor</h1>
+<p id="wrap" class="narrow">The quick brown fox jumps over <a href="#z">the lazy dog</a> while seven wizards box quietly<sup>[1]</sup> near the river bank at dawn.</p>
+<p style="display:none">HIDDEN-NONE</p>
+<p style="visibility:hidden">HIDDEN-VIS</p>
+<details><summary>Summary</summary><p>HIDDEN-DETAILS</p></details>
+<table id="table">
+  <tr><td>alpha</td><td>beta</td><td>gamma</td></tr>
+  <tr><td>delta</td><td>epsilon</td><td>zeta</td></tr>
+  <tr><td>eta</td><td>theta</td><td>iota</td></tr>
+</table>
+<pre id="pre">line one
+  indented (a (b) c)
+
+after blank</pre>
+<p id="accent">Perché "così è" 👍🏽 fine.</p>
+<p><input id="input"><textarea id="area"></textarea></p>
+<div id="edit" contenteditable>editable</div>
+<div id="box"></div>
+<div id="many"></div>
+<p id="last">The very last paragraph.</p>
+</main>
+<script>
+  for (let i = 0; i < 40; i++) box.insertAdjacentHTML("beforeend", `<div>inner row ${i}</div>`);
+  for (let i = 0; i < 200; i++) many.insertAdjacentHTML("beforeend", `<p class="filler">Paragraph number ${i} with some words.</p>`);
+  window.pageKeys = [];
+  addEventListener("keydown", (e) => pageKeys.push(e.key), true);
+  document.addEventListener("copy", () => pageKeys.push("COPY"), true);
+</script>

@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Vim Cursor",
+  "version": "0.1.0",
+  "description": "Read, select and copy text on any page with a vim cursor. Normal and visual mode only: pages are never modified.",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "clipboardWrite"],
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": {
+    "default_title": "Vim Cursor: click to turn off on this site",
+    "default_icon": { "16": "icons/16.png", "48": "icons/48.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    }
+  ]
+}
