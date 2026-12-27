@@ -29,6 +29,7 @@ The cursor is active on every site. Click the toolbar icon to turn it off (or on
 | `H M L` | Top, middle, bottom of the screen |
 | `Ctrl+d` `Ctrl+u` | Half a screen down or up |
 | `zt zz zb` | Scroll the cursor to the top, middle or bottom |
+| `Enter` | Open the link under the cursor |
 | `v V` | Visual mode, by character or by line |
 | `o`, `Esc` | In visual mode: swap ends, leave |
 | `y`, `Y` | In visual mode: copy the selection, or its whole lines |

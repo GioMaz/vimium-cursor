@@ -135,7 +135,8 @@ class VimCursor {
     // AltGr types characters such as { and [ on many layouts.
     else if ((e.ctrlKey || e.altKey || e.metaKey) && !e.getModifierState("AltGraph")) return;
 
-    if (this.handleKey(key)) {
+    const handled = key === "Enter" && this.canOpenLink(active) ? this.openLink(e.repeat) : this.handleKey(key);
+    if (handled) {
       e.preventDefault();
       e.stopImmediatePropagation();
       this.swallowed.add(e.code);
@@ -144,6 +145,24 @@ class VimCursor {
 
   onKeyUp(e: KeyboardEvent): void {
     if (this.swallowed.delete(e.code)) e.stopImmediatePropagation();
+  }
+
+  private canOpenLink(active: Element | null): boolean {
+    if (this.prompt || this.parser.pending || this.engine.mode !== "normal") return false;
+    // Enter belongs to a control that was reached with Tab.
+    return !active?.matches("a[href], button, summary, input, [role=button], [role=link]") || !active.matches(":focus-visible");
+  }
+
+  /** Opens the link under the cursor. Returns false if there is none in sight. */
+  private openLink(repeat: boolean): boolean {
+    this.refresh();
+    const pos = this.engine.cursor;
+    const link = this.buffer.elementAt(pos)?.closest<HTMLAnchorElement>("a[href]");
+    const box = link && this.layout.charBox(pos);
+    if (!box || box.bottom <= 0 || box.top >= innerHeight || this.isClipped(pos, box)) return false;
+    // A real click, so that the page's own link handling and target="_blank" work.
+    if (!repeat) link.click();
+    return true;
   }
 
   private handleKey(key: string): boolean {

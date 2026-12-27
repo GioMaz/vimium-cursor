@@ -260,6 +260,39 @@ await test("keys: edit keys swallowed, unbound ones passed on", async (page) => 
   eq(await page.evaluate("pageKeys"), ["Escape", "m", "Enter"]);
 });
 
+await test("Enter opens the link under the cursor", async (page) => {
+  await goto(page, "lazy");
+  await keys(page, "<Enter>");
+  await sleep(50);
+  eq(await page.evaluate(() => location.hash), "#z", "link opened");
+  await goto(page, "seven");
+  await page.evaluate(() => history.replaceState(null, "", "/"));
+  await keys(page, "<Enter>");
+  await goto(page, "lazy");
+  await keys(page, "v<Enter><Escape>");
+  await sleep(50);
+  eq(await page.evaluate(() => location.hash), "", "off a link, or in visual mode");
+  // Off screen: must not open something the user cannot see.
+  await page.evaluate(() => document.scrollingElement!.scrollTo({ top: 3000, behavior: "instant" }));
+  await sleep(50);
+  await keys(page, "<Enter>");
+  await sleep(50);
+  eq(await page.evaluate(() => location.hash), "", "cursor off screen");
+  // Links that open a new tab are not caught by the popup blocker.
+  await page.evaluate(() => {
+    const a = document.querySelector<HTMLAnchorElement>("#wrap a")!;
+    a.target = "_blank";
+    a.href = "/frame";
+  });
+  await goto(page, "lazy");
+  await sleep(600);
+  const opened = browser.waitForTarget((t) => t.opener() === page.target(), { timeout: 3000 });
+  await keys(page, "<Enter>");
+  const tab = await (await opened).page();
+  ok(tab?.url().endsWith("/frame"), "new tab");
+  await tab!.close();
+});
+
 await test("typing in fields is unaffected", async (page) => {
   await page.click("#input");
   await keys(page, "hjkl v/yy");
