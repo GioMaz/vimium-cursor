@@ -310,7 +310,8 @@ class VimCursor {
       if (moved >= amount || moved < 0) break;
     }
     if (scroller) this.scroller.scrollBy(scroller, "y", amount * dir);
-    return Number.isFinite(x) ? this.layout.posAtX(line, x) : prevChar(this.buffer.text, line.end);
+    if (x === -Infinity) return line.start;
+    return x === Infinity ? prevChar(this.buffer.text, line.end) : this.layout.posAtX(line, x);
   }
 
   private message(text: string): void {

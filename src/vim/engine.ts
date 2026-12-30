@@ -42,7 +42,7 @@ export class Engine {
   cursor = 0;
   anchor = 0;
 
-  /** Horizontal position kept by j/k; Infinity after `$`. */
+  /** Horizontal position kept by j/k; -Infinity after `0` and Infinity after `$`. */
   private wantX: number | null = null;
   private lastFind: { kind: m.FindKind; ch: string } | null = null;
   private lastSearch: m.Search | null = null;
@@ -200,7 +200,7 @@ export class Engine {
   private motion(key: string, count: number | undefined, arg: string | undefined, yank: boolean): Moved | null {
     const n = count ?? 1;
     const pos = this.target(key, count, n, arg, yank);
-    if (key !== "j" && key !== "k") this.wantX = key === "$" ? Infinity : null;
+    if (key !== "j" && key !== "k") this.wantX = key === "$" ? Infinity : key === "0" ? -Infinity : null;
     if (pos === null) return null;
     let type: MotionType = LINEWISE.has(key) ? "linewise" : INCLUSIVE.has(key) ? "inclusive" : "exclusive";
     if ((key === ";" || key === ",") && this.lastFind) {
@@ -262,7 +262,8 @@ export class Engine {
           moved = true;
         }
         if (!moved) return null;
-        return Number.isFinite(x) ? layout.posAtX(l, x) : lastOf(l);
+        if (x === -Infinity) return l.start;
+        return x === Infinity ? lastOf(l) : layout.posAtX(l, x);
       }
       case "w":
       case "W":

@@ -190,6 +190,35 @@ await test("j and k visit every rendered row once", async (page) => {
   eq(problems, []);
 });
 
+await test("0 keeps the cursor at the far left through j, k and Ctrl+d", async (page) => {
+  // Rows that start further left or right than the one 0 was pressed on.
+  await page.evaluate(() => {
+    document.querySelector("#title")!.insertAdjacentHTML(
+      "afterend",
+      `<p style="margin-left:90px">ONE first</p><p>TWO second</p><p style="text-align:center">THREE third</p>
+       <p style="margin-left:40px">FOUR fourth</p><p style="font-size:30px">FIVE fifth</p>`,
+    );
+  });
+  await sleep(50);
+  const word = async (move: string) => {
+    await keys(page, `${move}v`);
+    const at = await selected(page);
+    await keys(page, "<Escape>");
+    return at;
+  };
+  await goto(page, "first");
+  eq([await word("0"), await word("j"), await word("j"), await word("j"), await word("j")], ["O", "T", "T", "F", "F"], "down");
+  await keys(page, "ve");
+  eq(await selected(page), "FIVE");
+  await keys(page, "<Escape>0kkkkve");
+  eq(await selected(page), "ONE", "up");
+  await keys(page, "<Escape>0<C-d>");
+  await keys(page, "vV");
+  const line = await selected(page);
+  await keys(page, "v<Escape>v");
+  eq(await selected(page), [...line][0], "after Ctrl+d");
+});
+
 await test("superscripts stay on their line", async (page) => {
   await goto(page, "[1]");
   await keys(page, "V");

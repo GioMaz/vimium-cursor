@@ -49,6 +49,14 @@ describe("lines", () => {
     expect(vim(t, 0).type("$jj").engine.cursor).toBe(15);
     expect(vim(t, 4).type("k").engine.cursor).toBe(4);
   });
+  test("0 sticks to the start of the line through j and k", () => {
+    const t = "abc\n  def\nghi";
+    expect(vim(t, 2).type("0j").engine.cursor).toBe(4);
+    expect(vim(t, 2).type("0jj").engine.cursor).toBe(10);
+    expect(vim(t, 12).type("0kk").engine.cursor).toBe(0);
+    // Any other horizontal motion sets a new column.
+    expect(vim(t, 2).type("0ljj").engine.cursor).toBe(11);
+  });
   test("0 ^ $ gg G", () => {
     expect(vim("  ab cd", 5).type("0").engine.cursor).toBe(0);
     expect(vim("  ab cd", 5).type("^").engine.cursor).toBe(2);
