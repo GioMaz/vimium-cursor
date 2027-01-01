@@ -64,6 +64,8 @@ export class Scroller {
   private glides: Glide[] = [];
   private frame = 0;
   private lastTime = 0;
+  /** Where each container scrolled since `mark` was before. */
+  private origins: { el: Element; axis: Axis; pos: number }[] | null = null;
 
   constructor(private onFrame: () => void) {}
 
@@ -71,6 +73,22 @@ export class Scroller {
     this.glides = [];
     cancelAnimationFrame(this.frame);
     this.frame = 0;
+  }
+
+  /** Starts remembering scroll positions, for `restore`. */
+  mark(): void {
+    this.origins = [];
+  }
+
+  unmark(): void {
+    this.origins = null;
+  }
+
+  /** Glides back to the positions at the time of `mark`. */
+  restore(): void {
+    for (const { el, axis, pos } of this.origins ?? []) {
+      this.scrollBy(el, axis, pos - get(el, axis) - this.remaining(el, axis));
+    }
   }
 
   /** Scroll distance still to be covered by a container. */
@@ -88,6 +106,9 @@ export class Scroller {
     const rtl = axis === "x" && (now < 0 || getComputedStyle(el).direction === "rtl");
     const target = Math.max(rtl ? -max : 0, Math.min(from + delta, rtl ? 0 : max));
     if (Math.abs(target - from) < 1) return 0;
+    if (this.origins && !this.origins.some((o) => o.el === el && o.axis === axis)) {
+      this.origins.push({ el, axis, pos: from });
+    }
     const g = this.glides.find((g) => g.el === el && g.axis === axis);
     if (g) {
       g.target = target;

@@ -276,6 +276,37 @@ await test("search with n, N and ?", async (page) => {
   eq(await selected(page), "Hello");
 });
 
+await test("Esc aborts a search and returns to where it started", async (page) => {
+  const top = () => page.evaluate(() => document.scrollingElement!.scrollTop);
+  await goto(page, "number 60");
+  await sleep(800);
+  // Put the cursor near the bottom edge, where merely revealing it would not restore the view.
+  await keys(page, "5j");
+  await page.mouse.move(450, 300);
+  await page.mouse.wheel({ deltaY: -120 });
+  await sleep(500);
+  const before = await top();
+  for (const [query, what] of [["number 190", "forward"], ["zzz", "no match"], ["inner row 39", "inner container"]] as const) {
+    await keys(page, `/${query}`);
+    await sleep(800);
+    if (query !== "zzz") ok(Math.abs((await top()) - before) > 500, `${what}: no preview`);
+    await keys(page, "<Escape>");
+    await sleep(900);
+    ok(Math.abs((await top()) - before) < 1.5, `${what}: page at ${await top()}, was ${before}`);
+  }
+  eq(await page.$eval("#box", (e) => e.scrollTop), 0, "inner container");
+  // Aborted before the preview has finished scrolling, and by deleting the query.
+  await keys(page, "/number 190<Escape>?Hello");
+  await keys(page, "<Backspace>".repeat(6));
+  await sleep(900);
+  ok(Math.abs((await top()) - before) < 1.5, `quick abort: page at ${await top()}, was ${before}`);
+  await keys(page, "0v$");
+  eq(await selected(page), "Paragraph number 65 with some words.", "cursor");
+  // A selection is kept as well.
+  await keys(page, "<Escape>0ve/number 190<Escape>");
+  eq(await selected(page), "Paragraph", "selection");
+});
+
 await test("yank also works where the page intercepts copying", async (page) => {
   await keys(page, "yw");
   eq(await page.evaluate("pageKeys"), [], "events seen by the page");

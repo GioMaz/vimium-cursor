@@ -177,6 +177,7 @@ class VimCursor {
       this.endFlash();
       const { command } = result;
       if (command.type === "search") {
+        this.scroller.mark();
         this.prompt = {
           forward: command.forward,
           count: command.count ?? 1,
@@ -197,10 +198,14 @@ class VimCursor {
   private promptKey(key: string): boolean {
     const p = this.prompt!;
     if (key === "Escape" || (key === "Backspace" && !p.query)) {
+      // Aborted: go back to exactly what was on screen before.
       this.prompt = null;
-      this.afterMove();
+      this.scroller.restore();
+      this.scroller.unmark();
+      this.drawCursor();
     } else if (key === "Enter") {
       this.prompt = null;
+      this.scroller.unmark();
       this.refresh();
       this.engine.search(p.query, p.forward, p.count, p.yank);
       this.afterMove();
@@ -212,7 +217,8 @@ class VimCursor {
       this.refresh();
       p.preview = p.query ? this.engine.preview(p.query, p.forward, p.count) : null;
       this.note = "";
-      this.revealAt(p.preview ?? this.engine.cursor);
+      if (p.preview === null) this.scroller.restore();
+      else this.revealAt(p.preview);
       this.drawCursor();
     }
     this.drawStatus();
